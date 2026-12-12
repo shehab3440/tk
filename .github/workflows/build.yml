@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q "*.zip"
+      -       - run: for z in *.zip; do [ -f "$z" ] && unzip -qo "$z"; done; true
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
