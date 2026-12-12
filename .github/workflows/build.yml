@@ -5,7 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      -       - run: for z in *.zip; do [ -f "$z" ] && unzip -qo "$z"; done; true
+      - name: Unzip uploads
+        run: for z in *.zip; do [ -f "$z" ] && unzip -qo "$z" || true; done
+      - name: Find project
+        run: |
+          D=$(dirname "$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)")
+          echo "PROJECT_DIR=$D" >> $GITHUB_ENV
+          echo "Project folder: $D"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -13,9 +19,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - run: gradle assembleDebug
-        working-directory: TypewriterKeyboard
+      - name: Build
+        run: gradle assembleDebug --stacktrace
+        working-directory: ${{ env.PROJECT_DIR }}
       - uses: actions/upload-artifact@v4
         with:
           name: typewriter-keyboard-apk
-          path: "TypewriterKeyboard/app/build/outputs/apk/debug/*.apk"
+          path: "**/build/outputs/apk/debug/*.apk"
